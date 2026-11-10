@@ -3,7 +3,7 @@
 // @name:en          HWHNewCharacterExt
 // @name:ru          HWHNewCharacterExt
 // @namespace        HWHNewCharacterExt
-// @version          2.91
+// @version          2.92
 // @description      Extension for HeroWarsHelper script
 // @description:en   Extension for HeroWarsHelper script
 // @description:ru   Расширение для скрипта HeroWarsHelper
@@ -359,7 +359,7 @@
     i18nLangData['ru'] = Object.assign(i18nLangData['ru'], i18nLangDataRu);
 
     const romanNumerals = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-    let invasionInfoId = 0;
+    let invasionInfoId = 3029000034;
     const shopIdCache = { titan: null, hero: null };
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -2079,21 +2079,11 @@
             return;
         }
 
-        let [invasionInfo, inventoryGet, workshopBuffInfo] = await Caller.send(['invasion_getInfo', 'inventoryGet', 'workshop_getInfo']);
-        let chapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId);
-        const abyssSealId = Object.values(lib.data.invasion.list).find((e) => e.id == invasionInfoId)?.settings?.abyssSealCoinId ?? 0;
-        let coins = chapters[0].completeReward.coin;
-        let valorCoinId = 0;
-        let sapphireMedallionId = 0;
-        for (let coin in coins) {
-            if (coin == abyssSealId) continue;
-            if (coins[coin] > 10) {
-                valorCoinId = coin;
-            }
-            if (coins[coin] < 10) {
-                sapphireMedallionId = coin;
-            }
-        }
+        let [inventoryGet, workshopBuffInfo] = await Caller.send(['inventoryGet', 'workshop_getInfo']);
+        const prefix = String(invasionInfoId).slice(0, -4);
+        let valorCoinId = Number(prefix + 1092);
+        let sapphireMedallionId = Number(prefix + 1093);
+
         console.log('valorCoinId ' + valorCoinId);
         console.log('sapphireMedallionId ' + sapphireMedallionId);
         let valorCoins = inventoryGet.coin?.[valorCoinId] ?? 0;
@@ -2732,13 +2722,82 @@
         let archdemon = true;
         let missionRaid = false;
 
-        const selectedChapter = await chooseAbyssChapter(buffAmount, Number(relicLevel));
-        if (!selectedChapter) {
-            return returnToNewHeroMenu();
+        const archdemonChapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId && e?.isArchdemon !== false);
+        let chapterId = 0;
+        let chapterNumber = 0;
+
+        if (archdemonChapters.length > 0){
+            const selectedChapter = await chooseAbyssChapter(buffAmount, Number(relicLevel));
+            if (!selectedChapter) {
+                return returnToNewHeroMenu();
+            }
+
+            chapterId = selectedChapter.chapterId;
+            chapterNumber = selectedChapter.chapterNumber;
+        } else {
+            let invasionInfo = await Caller.send('invasion_getInfo');
+            let farmedChapters = invasionInfo.farmedChapters.map(Number).sort();
+
+            let allChapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId);
+
+            for (let chapter of allChapters) {
+                if (!farmedChapters.includes(chapter.id)) {
+                    if (buffAmount >= chapter.requirements.invasionRelic * 10) {
+                        farmedChapters.push(chapter.id);
+                    };
+                    break;
+                }
+            }
+
+            if (farmedChapters.length == 0){
+                await popup.confirm(I18N('NHR_NO_CHAPTER'));
+                return returnToNewHeroMenu();
+            }
+
+            //Выбрать id главы для атаки
+            let savedChapter = getSaveVal('savedChapterForArchdemon', 0);
+
+            let chapters = [];
+            let counter = 1;
+            for (let chapter of farmedChapters) {
+                chapters.push({
+                    name: chapter,
+                    label: I18N('NHR_CHAPTER') + `&nbsp<span style= "font-family: 'Times New Roman';">` + romanNumerals[counter] + `</span>`,
+                    radio: 'chapters',
+                    checked: chapter == savedChapter,
+                });
+                counter++;
+            }
+
+            if (!chapters.some(c => c.checked)){
+                chapters[0].checked = true;
+            }
+
+            let answer = await popup.confirm(
+                I18N('NHR_SELECT_CHAPTER'),
+                [
+                    { msg: I18N('NHR_NEXT'), result: true, color: 'green' },
+                    { msg: I18N('BTN_CANCEL'), result: false, isCancel: true, color: 'red' },
+                ],
+                chapters
+            );
+
+            if (!answer) {
+                return returnToNewHeroMenu();
+            }
+
+            const taskList = popup.getCheckBoxes();
+
+            for (let chapter of taskList) {
+                chapterNumber++;
+                if (chapter.checked) {
+                    chapterId = Number(chapter.name);
+                    setSaveVal('savedChapterForArchdemon', chapterId);
+                    break;
+                }
+            }
         }
 
-        let chapterId = selectedChapter.chapterId;
-        let chapterNumber = selectedChapter.chapterNumber;
         /*Питомцы
         6000 - Фенрис   6005 - Альбрус
         6001 - Оливер	6006 - Аксель
@@ -2768,6 +2827,7 @@
         if (resultGetTeamButton === 'cancel') {
             return returnToNewHeroMenu();
         }
+
         heroIds = resultGetTeamButton.team;
         let teamIndex = resultGetTeamButton.teamIndex;
         console.log('heroIds ', JSON.stringify(heroIds));
@@ -2795,7 +2855,9 @@
         //Id миссии
         let firstMissionId = chapterInfo.invasion.actions[0].payload.id;
         let missionId = firstMissionId;
-        let lastMissionId = chapterInfo.invasion.actions[chapterInfo.invasion.actions.length - 1].payload.id;
+        const bossMissionId = chapterInfo.invasion.actions[7].payload.id;
+        const archdemonMissionId = chapterInfo.invasion.actions[chapterInfo.invasion.actions.length - 1].payload.id;
+
         let missionNumber = 1;
         console.log('firstMissionId ' + firstMissionId);
         console.log('missionId ' + missionId);
@@ -2827,8 +2889,16 @@
             let boss = false;
 
             //Атаковать / не атаковать босса
-            if (missionId == lastMissionId) {
+            if (missionId == bossMissionId) {
                 boss = true;
+            }
+
+            //Выход перед Архидемоном
+            if (missionId == archdemonMissionId) {
+                setProgress('', true);
+                await popup.confirm(I18N('NHR_ARCHDEMON_IS_PREPARED'));
+                cheats.refreshGame();
+                return;
             }
 
             //Получить атакующую команду
@@ -2862,14 +2932,6 @@
                         }
                     }
                 }
-            }
-
-            //Выход перед Архидемоном
-            if (boss) {
-                setProgress('', true);
-                await popup.confirm(I18N('NHR_ARCHDEMON_IS_PREPARED'));
-                cheats.refreshGame();
-                return;
             }
 
             if (!boss) {
