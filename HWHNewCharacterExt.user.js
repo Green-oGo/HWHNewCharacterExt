@@ -3,7 +3,7 @@
 // @name:en          HWHNewCharacterExt
 // @name:ru          HWHNewCharacterExt
 // @namespace        HWHNewCharacterExt
-// @version          2.92
+// @version          2.93
 // @description      Extension for HeroWarsHelper script
 // @description:en   Extension for HeroWarsHelper script
 // @description:ru   Расширение для скрипта HeroWarsHelper
@@ -166,8 +166,9 @@
         NHR_NEXT: 'Next',
         NHR_NO_TALISMAN: '<span style="color: Red;"> The required talisman is missing </span>',
         NHR_RECEIVED_EMBLEM: `Received: <span style="color: LimeGreen;"> {emblemName} </span>`,
-        NHR_ARCHDEMON_IS_PREPARED:
-        'We tried our best. We did what we did. The game will be synced without your permission. Go to the chapter and attack the Archdemon.',
+        NHR_ARCHDEMON_IS_PREPARED: `We did our best. We did what we did. The game will be synced without your permission.
+        Enter the chapter, select the <span style="color: LimeGreen;"> second </span> emblem, <span style="color: LimeGreen;"> kill </span> the chapter boss,
+        and start chopping up the <span style="color: LimeGreen;"> Archdemon </span>`,
         NHR_SELECT_EMBLEM: 'Choose an emblem',
         NHR_SELECT_PETS: 'Select pets',
         NHR_SPEND_VALOR_COINS_PROGRESS: 'Eyes closed, deal sealed: <span style="color: LimeGreen;">{exchangeCounter}</span> / {maximumCounter}',
@@ -325,7 +326,9 @@
         NHR_NEXT: `Дальше`,
         NHR_NO_TALISMAN: `<span style="color: Red;"> Нет необходимого талисмана </span>`,
         NHR_RECEIVED_EMBLEM: `Получили: <span style="color: LimeGreen;"> {emblemName} </span>`,
-        NHR_ARCHDEMON_IS_PREPARED: `Старались, как могли. Сделали, что сделали. Игра будет синхронизирована без вашего разрешения. Зайдите в главу, и атакуйте Архидемона`,
+        NHR_ARCHDEMON_IS_PREPARED: `Старались, как могли. Сделали, что сделали. Игра будет синхронизирована без вашего разрешения.
+        Зайдите в главу, выберите <span style="color: LimeGreen;"> вторую </span> эмблему, <span style="color: LimeGreen;"> убейте </span> босса главы,
+        и приступайте к шинкованию <span style="color: LimeGreen;"> Архидемона </span>`,
         NHR_SELECT_EMBLEM: `Выберите эмблему`,
         NHR_SELECT_PETS: `Выберите питомцев`,
         NHR_SPEND_VALOR_COINS_PROGRESS: 'Меняю, не глядя: <span style="color: LimeGreen;">{exchangeCounter}</span> / {maximumCounter}',
@@ -2742,9 +2745,9 @@
 
             for (let chapter of allChapters) {
                 if (!farmedChapters.includes(chapter.id)) {
-                    if (buffAmount >= chapter.requirements.invasionRelic * 10) {
+                    if (chapter.requirements == null || buffAmount >= chapter.requirements.invasionRelic * 10) {
                         farmedChapters.push(chapter.id);
-                    };
+                    }
                     break;
                 }
             }
@@ -2891,6 +2894,10 @@
             //Атаковать / не атаковать босса
             if (missionId == bossMissionId) {
                 boss = true;
+                setProgress('', true);
+                await popup.confirm(I18N('NHR_ARCHDEMON_IS_PREPARED'));
+                cheats.refreshGame();
+                return;
             }
 
             //Выход перед Архидемоном
