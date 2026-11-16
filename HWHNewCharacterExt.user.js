@@ -3,7 +3,7 @@
 // @name:en          HWHNewCharacterExt
 // @name:ru          HWHNewCharacterExt
 // @namespace        HWHNewCharacterExt
-// @version          2.93
+// @version          2.94
 // @description      Extension for HeroWarsHelper script
 // @description:en   Extension for HeroWarsHelper script
 // @description:ru   Расширение для скрипта HeroWarsHelper
@@ -197,6 +197,7 @@
         NHR_KEEP_ANY_EMBLEM: `Didn't get the emblem we wanted. Oh well — <span style="color: LimeGreen;"> we'll take what we can get.</span>`,
         NHR_RESET_CHAPTER: `<span style="color: red;"> The emblem we wanted isn't here. </span> Starting over — and pretending that's exactly how it was meant to be.`,
         NEW_CHARACTER_LOOP_PROTECTION: `Looks like we're stuck in Groundhog Day. Time to stop this before the alarm clock breaks.`,
+        NHR_NO_ABYSS_CHAPTER: `Something's definitely off. Either there are no available Archdemon chapters, or the script has lost its mind. Unclear`,
     };
 
     i18nLangData['en'] = Object.assign(i18nLangData['en'], i18nLangDataEn);
@@ -357,6 +358,7 @@
         NHR_KEEP_ANY_EMBLEM: `Нужную эмблему не дали. Ну и ладно — <span style="color: LimeGreen;"> берём чё дают.</span>`,
         NHR_RESET_CHAPTER: `<span style="color: red;"> Нужной эмблемы нет. </span> Начинаем сначала — и делаем вид, что так и задумано.`,
         NEW_CHARACTER_LOOP_PROTECTION: `Похоже, мы застряли в дне сурка. Пора это остановить, пока будильник не сломался.`,
+        NHR_NO_ABYSS_CHAPTER: `Что-то определенно не так. То ли нет доступных глав Архидемона, то ли скрипт сошёл с ума. Непонятна`,
     };
 
     i18nLangData['ru'] = Object.assign(i18nLangData['ru'], i18nLangDataRu);
@@ -2726,6 +2728,8 @@
         let missionRaid = false;
 
         const archdemonChapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId && e?.isArchdemon !== false);
+        console.log('archdemonChapters ', JSON.stringify(archdemonChapters));
+
         let chapterId = 0;
         let chapterNumber = 0;
 
@@ -3078,7 +3082,7 @@
             });
         }
         if (!firstAvailable) {
-            await popup.confirm(I18N('NHR_NO_ABYSS_CHAPTER_AVAILABLE', { relicName: getAbyssRelicName(), sealName: getAbyssSealName() }));
+            await popup.confirm(I18N('NHR_NO_ABYSS_CHAPTER', { relicName: getAbyssRelicName(), sealName: getAbyssSealName() }));
             return 0;
         }
 
