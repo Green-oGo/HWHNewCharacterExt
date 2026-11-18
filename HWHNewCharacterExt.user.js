@@ -3,7 +3,7 @@
 // @name:en          HWHNewCharacterExt
 // @name:ru          HWHNewCharacterExt
 // @namespace        HWHNewCharacterExt
-// @version          2.94
+// @version          2.95
 // @description      Extension for HeroWarsHelper script
 // @description:en   Extension for HeroWarsHelper script
 // @description:ru   Расширение для скрипта HeroWarsHelper
@@ -198,6 +198,15 @@
         NHR_RESET_CHAPTER: `<span style="color: red;"> The emblem we wanted isn't here. </span> Starting over — and pretending that's exactly how it was meant to be.`,
         NEW_CHARACTER_LOOP_PROTECTION: `Looks like we're stuck in Groundhog Day. Time to stop this before the alarm clock breaks.`,
         NHR_NO_ABYSS_CHAPTER: `Something's definitely off. Either there are no available Archdemon chapters, or the script has lost its mind. Unclear`,
+
+        NHR_ARCHDEMON_QUESTS: `Completing <span style="color: LimeGreen;"> Archdemon </span> quests`,
+        NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL: `<span style="color: red;"> Failed attempt.</span> Starting over.`,
+        NHR_ARCHDEMON_QUESTS_PROGRESS_SUCCESS: `<span style="color: LimeGreen;"> Success! Archdemon quests completed. </span>`,
+        NHR_ARCHDEMON: `Archdemon`,
+        NHR_ADVANCED_ARCHDEMON: `Advanced Archdemon`,
+        NHR_ADVANCED_ARCHDEMON_MESSAGE: `To get the <span style="color: LimeGreen;"> Advanced Archdemon </span> you'll have to get your hands a little dirty: follow the
+        <a href="https://greasyfork.org/scripts/597541-hwharchdemonext" target="_blank" style="color: DeepSkyBlue; font-weight: bold; text-decoration: underline;">link</a>
+        and install the additional extension. We promise it's almost painless. On the bright side, a "Make It Good" button will appear. Or maybe not. We haven't checked.`,
     };
 
     i18nLangData['en'] = Object.assign(i18nLangData['en'], i18nLangDataEn);
@@ -359,6 +368,15 @@
         NHR_RESET_CHAPTER: `<span style="color: red;"> Нужной эмблемы нет. </span> Начинаем сначала — и делаем вид, что так и задумано.`,
         NEW_CHARACTER_LOOP_PROTECTION: `Похоже, мы застряли в дне сурка. Пора это остановить, пока будильник не сломался.`,
         NHR_NO_ABYSS_CHAPTER: `Что-то определенно не так. То ли нет доступных глав Архидемона, то ли скрипт сошёл с ума. Непонятна`,
+
+        NHR_ARCHDEMON_QUESTS: `Выполняем задания <span style="color: LimeGreen;"> Архидемона </span>`,
+        NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL: `<span style="color: red;"> Неудачная попытка.</span> Начинаем заново.`,
+        NHR_ARCHDEMON_QUESTS_PROGRESS_SUCCESS: `<span style="color: LimeGreen;"> Успех! Задания Архидемона выполнены. </span>`,
+        NHR_ARCHDEMON: `Архидемон`,
+        NHR_ADVANCED_ARCHDEMON: `Продвинутый Архидемон`,
+        NHR_ADVANCED_ARCHDEMON_MESSAGE: `Для получения <span style="color: LimeGreen;"> Продвинутого Архидемона </span> придётся немного поработать руками: перейдите по
+        <a href="https://greasyfork.org/scripts/597541-hwharchdemonext" target="_blank" style="color: DeepSkyBlue; font-weight: bold; text-decoration: underline;">ссылке</a>
+        и установите дополнительное расширение. Обещаем, это почти не больно. Зато появится кнопка "Сделать хорошо". А может, и нет. Мы не проверяли.`,
     };
 
     i18nLangData['ru'] = Object.assign(i18nLangData['ru'], i18nLangDataRu);
@@ -463,6 +481,22 @@
             },
             {
                 get msg() {
+                    return I18N('NHR_ADVANCED_ARCHDEMON');
+                },
+                get title() {
+                    return I18N('NHR_ADVANCED_ARCHDEMON');
+                },
+                result: async function () {
+                    let answer = await popup.confirm(I18N('NHR_ADVANCED_ARCHDEMON_MESSAGE'), [{ result: false, isClose: true }]);
+                    if (!answer) {
+                        //Возврат в меню "Новый персонаж"
+                        return returnToNewCharacterMenu();
+                    }
+                },
+                color: 'pink',
+            },
+            {
+                get msg() {
                     return I18N('NHR_COMPLETE_CHAPTER_N1');
                 },
                 get title() {
@@ -473,7 +507,6 @@
                 },
                 color: 'pink',
             },
-
             {
                 get msg() {
                     return I18N('NHR_GET_HERO_IDS');
@@ -578,36 +611,37 @@
 
     async function completeHerosTasks() {
         setProgress(I18N('NT_LETS_START'), false);
-        await new Promise((e) => setTimeout(e, 2000));
+        await new Promise((e) => setTimeout(e, 1500));
+
+        //Убрать сообщения обучения
+        await removeTutorialMessages();
+
+        //Задания Архидемона
+        await completeArchdemonQuests();
+
         let chapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId && e?.isArchdemon !== true);
         let farmedChapters = (await Caller.send('invasion_getInfo')).farmedChapters.map(Number);
-        if (farmedChapters.length == 0) {
-            //Убрать сообщения обучения
-            setProgress(I18N('NHR_REMOVE_TUTORIAL_MESSAGES'), false);
-            await new Promise((e) => setTimeout(e, 2000));
-            await removeTutorialMessages();
 
+        if (farmedChapters.length == 0) {
             //Пройти I главу
             setProgress(I18N('NHR_COMPLETE_CHAPTER', { chapterNumber: romanNumerals[1] }), false);
-            await new Promise((e) => setTimeout(e, 2000));
+            await new Promise((e) => setTimeout(e, 1500));
             await firstHeroicChapterRaid();
             setProgress(I18N('NT_LETS_CONTINUE'), false);
-            await new Promise((e) => setTimeout(e, 2000));
+            await new Promise((e) => setTimeout(e, 1500));
         }
 
         //Пройти II главу
-        if (farmedChapters.length <= 1 && chapters[1]?.requirements == null) {
+        if (farmedChapters.length == 1 && chapters[1]?.requirements == null) {
             setProgress(I18N('NHR_COMPLETE_CHAPTER', { chapterNumber: romanNumerals[2] }), false);
-            await new Promise((e) => setTimeout(e, 2000));
+            await new Promise((e) => setTimeout(e, 1500));
             await secondHeroicChapterRaid();
             setProgress(I18N('NT_LETS_CONTINUE'), false);
-            await new Promise((e) => setTimeout(e, 2000));
+            await new Promise((e) => setTimeout(e, 1500));
         }
 
         //Собрать героев
         await collectHeroes();
-        setProgress(`${I18N('NT_HEROES_COLLECTED')} ${I18N('NHR_MAKE_OTHER_TASKS')}`, false);
-        await new Promise((e) => setTimeout(e, 2000));
 
         //Добрать бои (Выполнить рейды I главы)
         await performRaidsIfNeeded(firstHeroicChapterRaid);
@@ -618,8 +652,11 @@
         setProgress('', true);
         await popup.confirm(I18N('NHR_TASKS_COMPLETED'));
 
+        //Выполнить синхронизацию
+        cheats.refreshGame();
+
         //Возврат в меню "Новый герой"
-        returnToNewHeroMenu();
+        //returnToNewHeroMenu();
     }
 
     async function completeTitansTasks() {
@@ -627,12 +664,11 @@
         await new Promise((e) => setTimeout(e, 2000));
         let chapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId && e?.isArchdemon !== true);
         let farmedChapters = (await Caller.send('invasion_getInfo')).farmedChapters.map(Number);
-        if (farmedChapters.length == 0) {
-            //Убрать сообщения обучения
-            setProgress(I18N('NHR_REMOVE_TUTORIAL_MESSAGES'), false);
-            await new Promise((e) => setTimeout(e, 2000));
-            await removeTutorialMessages();
 
+        //Убрать сообщения обучения
+        await removeTutorialMessages();
+
+        if (farmedChapters.length == 0) {
             //Пройти I главу
             setProgress(I18N('NHR_COMPLETE_CHAPTER', { chapterNumber: romanNumerals[1] }), false);
             await new Promise((e) => setTimeout(e, 2000));
@@ -749,10 +785,10 @@
         if (missionRaid == false) {
             for (let chapter of chapters) {
                 if (!farmedChapters.includes(chapter.id)) {
-//if (chapter.id == 3032000024) { //первая глава
-//if (chapter.id == 3032000025) { //вторая глава
-//if (chapter.id == 3032000026) { //третья глава
-//if (chapter.id == 3032000027) { //четвертая глава
+                    //if (chapter.id == 3032000024) { //первая глава
+                    //if (chapter.id == 3032000025) { //вторая глава
+                    //if (chapter.id == 3032000026) { //третья глава
+                    //if (chapter.id == 3032000027) { //четвертая глава
                     chapterId = chapter.id;
                     if (chapter.requirements?.invasionRelic) {
                         invasionBuff = chapter.requirements.invasionRelic * 10;
@@ -950,7 +986,7 @@
             }
             await new Promise((e) => setTimeout(e, 2000));
 
-            let error = await attackHeroMission(missionId, chapterId, heroes, pet, boss, petsFavor);
+            let error = await attackHeroMission(missionId, chapterId, heroes, pet, petsFavor, boss);
             console.log(error);
             if (error) {
                 await popup.confirm(I18N('NEW_CHARACTER_SOMETHING_WENT_WRONG'));
@@ -1350,10 +1386,14 @@
             let heroIdsToBuy = await getHeroIdsToBuy();
 
             if (heroIdsToBuy.length == 0) {
+                if (attempt > 1) {
+                    setProgress(`${I18N('NT_HEROES_COLLECTED')} ${I18N('NHR_MAKE_OTHER_TASKS')}`, false);
+                    await new Promise((e) => setTimeout(e, 2000));
+                }
                 setProgress('', true);
-                confShow(I18N('NT_HEROES_COLLECTED'));
                 return;
             }
+
             console.log(heroIdsToBuy);
             setProgress(I18N('NT_COLLECT_HEROES_PROGRESS', { counter: heroIdsToBuy.length }), false);
             await new Promise((e) => setTimeout(e, 3000));
@@ -1468,7 +1508,7 @@
                 }
                 await new Promise((e) => setTimeout(e, 2000));
 
-                let error = await attackHeroMission(missionId, chapterId, heroes, pet, boss, petsFavor);
+                let error = await attackHeroMission(missionId, chapterId, heroes, pet, petsFavor, boss);
                 if (error) {
                     await popup.confirm(I18N('NEW_CHARACTER_SOMETHING_WENT_WRONG'));
                     return;
@@ -1568,6 +1608,15 @@
     }
 
     async function removeTutorialMessages() {
+        let tutorialClearedEventId = getSaveVal('NC_tutorialClearedEventId', 0);
+        if (tutorialClearedEventId == invasionInfoId) {
+            //console.log('Обучение уже пройдено');
+            return;
+        }
+
+        setProgress(I18N('NHR_REMOVE_TUTORIAL_MESSAGES'), false);
+        await new Promise((e) => setTimeout(e, 2000));
+
         const invasion = Object.values(lib.data.invasion.list).find((e) => e.id == invasionInfoId);
 
         const battlePassId = invasion?.clientData?.battlePassId ?? 0;
@@ -1575,11 +1624,16 @@
         await Send({ calls: [{ name: 'battlePass_setTutorial', args: { step: 1, id: battlePassId }, ident: 'body' }] });
 
         const resetTutorialData = Object.keys(invasion.settings.resetTutorialData);
-        const chains = Object.values(lib.data.tutorial.chain).filter((chain) => resetTutorialData.includes(chain.ident));
-        //console.log(resetTutorialData);
-        //console.log(chains);
+        const rockInvasionChainIds = Object.values(lib.data.tutorial.group).find((e) => e.ident == 'rockInvasion').chains;
+        const chains = Object.values(lib.data.tutorial.chain).filter(
+            (chain) => resetTutorialData.includes(chain.ident) || rockInvasionChainIds.includes(chain.id),
+        );
         const chainIds = chains.map((e) => e.id);
+        //console.log(resetTutorialData);
+        //console.log(rockInvasionChainIds);
+        //console.log(chains);
         //console.log(chainIds);
+
         const tasks = Object.values(lib.data.tutorial.task).filter((task) => chainIds.includes(task.chainId) && task.saveState != null);
         //console.log(tasks);
         const taskIds = tasks.map((e) => e.id);
@@ -1589,7 +1643,72 @@
             calls.push({ name: 'tutorialSaveProgress', args: { taskId: id } });
         }
         const result = await Caller.send(calls);
-        console.log(result);
+        setSaveVal('NC_tutorialClearedEventId', invasionInfoId);
+        //console.log(result);
+    }
+
+    async function completeArchdemonQuests() {
+        const hasQuests = await hasArchdemonQuests();
+        if (!hasQuests) {
+            return;
+        }
+        //console.log(hasQuests);
+        const archdemonRequirements = [
+            {
+                heroes: [17, 13, 72, 46, 61],
+                pets: [6006, 6002],
+                emblems: [8004, 8012],
+                args: { id: 0, chapterId: 0, heroes: [46, 13, 72, 17, 61], pet: 6002, favor: { 17: 6002, 46: 6006 } },
+            },
+        ];
+
+        let archdemonData = null;
+        for (let requirements of archdemonRequirements) {
+            const canComplete = await canCompleteArchdemonQuests(requirements);
+            if (canComplete) {
+                archdemonData = requirements;
+                break;
+            }
+            //console.log(canComplete);
+        }
+
+        if (!archdemonData) {
+            return;
+        }
+
+        setProgress(I18N('NHR_ARCHDEMON_QUESTS'), false);
+        await new Promise((e) => setTimeout(e, 1500));
+
+        for (let attempt = 1; attempt <= 10; attempt++) {
+            const result = await attackArchdemon(archdemonData);
+            if (result) {
+                setProgress(`${I18N('NHR_ARCHDEMON_QUESTS_PROGRESS_SUCCESS')} ${I18N('NHR_MAKE_OTHER_TASKS')}`, false);
+                await new Promise((e) => setTimeout(e, 2000));
+                return;
+            }
+            setProgress(I18N('NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL'), false);
+            await new Promise((e) => setTimeout(e, 1500));
+        }
+        setProgress(`${I18N('NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL')} ${I18N('NHR_MAKE_OTHER_TASKS')}`, false);
+    }
+
+    async function hasArchdemonQuests() {
+        const quests = await Caller.send('questGetAll');
+        return quests.some((e) => e.state == 1 && lib.data.quest.special[e.id]?.translationMethod === 'bossRatingMax');
+    }
+
+    async function canCompleteArchdemonQuests(requirements) {
+        const { heroes, pets, emblems } = requirements;
+        const requiredUnits = [...heroes, ...pets];
+
+        const availableUnits = Object.values(lib.data.invasion.list[invasionInfoId].attackUnitsPool.availableUnits).map(Number);
+        const availableEmblems = Object.values(lib.data.invasion.emblems).filter((e) => e.weight > 0);
+
+        const hasAllUnits = requiredUnits.every((id) => availableUnits.includes(id));
+        const hasAllEmblems = emblems.every((id) => availableEmblems.some((e) => e.id === id));
+        const secondEmblemHasNullFirstChoice = availableEmblems.some((e) => e.id === emblems[1] && e.firstChoiceOnly == null);
+
+        return hasAllUnits && hasAllEmblems && secondEmblemHasNullFirstChoice;
     }
 
     function getHeroIdsMissingInShop() {
@@ -1626,7 +1745,9 @@
     }
 
     async function selectEmblem() {
-        let allEmblems = Object.values(lib.data.invasion.emblems);
+        //Список исключаемых эмблем
+        const excludedEmblems = [8009];
+        let allEmblems = Object.values(lib.data.invasion.emblems).filter((e) => e.weight > 0 && !excludedEmblems.includes(Number(e.id)));
         let buffs = Object.values(lib.data.adventure.buff);
 
         let savedSelectedEmblemId = getSaveVal('NC_savedSelectedEmblemId', 0);
@@ -1639,10 +1760,8 @@
             radio: 'emblems',
             checked: savedSelectedEmblemId == 0,
         });
-        //Список исключаемых эмблем
-        const excludedEmblems = [8005, 8009];
+
         for (let emblem of allEmblems) {
-            if (excludedEmblems.includes(Number(emblem.id))) continue;
             chekEmblems.push({
                 name: emblem.id,
                 label: cheats.translate(`LIB_EMBLEM_NAME_${emblem.id}`),
@@ -1718,6 +1837,7 @@
         }
         return false;
     }
+
     async function chooseTitanSpiritSkills() {
         //Получить id умений
         const elemental = Object.values(lib.data.titanSpirit.skills)
@@ -2643,7 +2763,7 @@
         }
     }
 
-    async function attackHeroMission(missionId, chapterId, heroes, pet, boss = false, petsFavor) {
+    async function attackHeroMission(missionId, chapterId, heroes, pet, petsFavor, boss = false, archdemonMission = false) {
         try {
             if (boss == true) {
                 console.log('%cАтакуем босса ', 'color: green; font-weight: bold;');
@@ -2658,48 +2778,50 @@
                     favor: petsFavor,
                 },
             });
+
             const calcBattle = await Calc(startBattle);
 
-            if (!calcBattle.result.win) {
-                const cloneBattle = structuredClone(startBattle);
-                const bFix = new NewCharacterWinFixBattle(cloneBattle);
-                bFix.isGetTimer = false;
-                bFix.minTimer = 0;
-                bFix.maxTimer = 30;
-                bFix.startingNumberOfFixes = 30;
-                let result = await bFix.start(cloneBattle.endTime, Infinity);
-                if (result.result?.win) {
-                    calcBattle.result = result.result;
-                    calcBattle.progress = result.progress;
-                    calcBattle.battleTimer = result.battleTimer;
+            if (!archdemonMission) {
+                if (!calcBattle.result.win) {
+                    const cloneBattle = structuredClone(startBattle);
+                    const bFix = new NewCharacterWinFixBattle(cloneBattle);
+                    bFix.isGetTimer = false;
+                    bFix.minTimer = 0;
+                    bFix.maxTimer = 30;
+                    bFix.startingNumberOfFixes = 30;
+                    let result = await bFix.start(cloneBattle.endTime, Infinity);
+                    if (result.result?.win) {
+                        calcBattle.result = result.result;
+                        calcBattle.progress = result.progress;
+                        calcBattle.battleTimer = result.battleTimer;
+                    }
+                }
+
+                if (!calcBattle.result.win && boss == true) {
+                    //Босса не убили
+                    console.log('%cБосса не убили ', 'color: red; font-weight: bold;');
+                    return;
+                }
+                if (boss == true) {
+                    let timer = calcBattle.battleTimer;
+                    console.log('%cУбили босса', 'color: green; font-weight: bold;');
+                    let message = I18N('NT_BOSS_WAS_KILLED_SET_PROGRESS_1');
+                    setProgress(message, false);
+                    await new Promise((e) => setTimeout(e, 1000));
+                    message += I18N('NT_BOSS_WAS_KILLED_SET_PROGRESS_2');
+                    setProgress(message, false);
+                    await new Promise((e) => setTimeout(e, 1000));
+                    message += I18N('NT_BOSS_WAS_KILLED_SET_PROGRESS_3');
+                    setProgress(message, false);
+                    await new Promise((e) => setTimeout(e, 1000));
+                    message += I18N('NT_BOSS_WAS_KILLED_SET_PROGRESS_4');
+                    setProgress(message, false);
+                    await new Promise((e) => setTimeout(e, 1000));
+                    message += I18N('NT_BOSS_WAS_KILLED_SET_PROGRESS_5');
+                    await countdownTimer(timer, message);
                 }
             }
-
-            if (!calcBattle.result.win && boss == true) {
-                //Босса не убили
-                console.log('%cБосса не убили ', 'color: red; font-weight: bold;');
-                return;
-            }
-            if (boss == true) {
-                let timer = calcBattle.battleTimer;
-                console.log('%cУбили босса', 'color: green; font-weight: bold;');
-                let message = I18N('NT_BOSS_WAS_KILLED_SET_PROGRESS_1');
-                setProgress(message, false);
-                await new Promise((e) => setTimeout(e, 1000));
-                message += I18N('NT_BOSS_WAS_KILLED_SET_PROGRESS_2');
-                setProgress(message, false);
-                await new Promise((e) => setTimeout(e, 1000));
-                message += I18N('NT_BOSS_WAS_KILLED_SET_PROGRESS_3');
-                setProgress(message, false);
-                await new Promise((e) => setTimeout(e, 1000));
-                message += I18N('NT_BOSS_WAS_KILLED_SET_PROGRESS_4');
-                setProgress(message, false);
-                await new Promise((e) => setTimeout(e, 1000));
-                message += I18N('NT_BOSS_WAS_KILLED_SET_PROGRESS_5');
-                await countdownTimer(timer, message);
-            }
-
-            await Caller.send({
+            let result = await Caller.send({
                 name: 'invasion_bossEnd',
                 args: {
                     id: missionId,
@@ -2707,6 +2829,7 @@
                     progress: calcBattle.progress,
                 },
             });
+            console.log(result);
             return false;
         } catch (e) {
             console.log(e);
@@ -2717,7 +2840,7 @@
     //****************************************************************************************************
     //****************************************************************************************************
     //****************************************************************************************************
-    async function attackArchdemon() {
+    async function attackArchdemon(archdemonData = null) {
         const relicId = Object.values(lib.data.invasion.list).find((e) => e.id == invasionInfoId).settings.relicId;
         console.log('relicId ' + relicId);
         const relicLevel = (await Caller.send('workshop_getInfo')).relics.find((e) => e.id == relicId).level;
@@ -2726,84 +2849,6 @@
         console.log(buffAmount);
         let archdemon = true;
         let missionRaid = false;
-
-        const archdemonChapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId && e?.isArchdemon !== false);
-        console.log('archdemonChapters ', JSON.stringify(archdemonChapters));
-
-        let chapterId = 0;
-        let chapterNumber = 0;
-
-        if (archdemonChapters.length > 0){
-            const selectedChapter = await chooseAbyssChapter(buffAmount, Number(relicLevel));
-            if (!selectedChapter) {
-                return returnToNewHeroMenu();
-            }
-
-            chapterId = selectedChapter.chapterId;
-            chapterNumber = selectedChapter.chapterNumber;
-        } else {
-            let invasionInfo = await Caller.send('invasion_getInfo');
-            let farmedChapters = invasionInfo.farmedChapters.map(Number).sort();
-
-            let allChapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId);
-
-            for (let chapter of allChapters) {
-                if (!farmedChapters.includes(chapter.id)) {
-                    if (chapter.requirements == null || buffAmount >= chapter.requirements.invasionRelic * 10) {
-                        farmedChapters.push(chapter.id);
-                    }
-                    break;
-                }
-            }
-
-            if (farmedChapters.length == 0){
-                await popup.confirm(I18N('NHR_NO_CHAPTER'));
-                return returnToNewHeroMenu();
-            }
-
-            //Выбрать id главы для атаки
-            let savedChapter = getSaveVal('savedChapterForArchdemon', 0);
-
-            let chapters = [];
-            let counter = 1;
-            for (let chapter of farmedChapters) {
-                chapters.push({
-                    name: chapter,
-                    label: I18N('NHR_CHAPTER') + `&nbsp<span style= "font-family: 'Times New Roman';">` + romanNumerals[counter] + `</span>`,
-                    radio: 'chapters',
-                    checked: chapter == savedChapter,
-                });
-                counter++;
-            }
-
-            if (!chapters.some(c => c.checked)){
-                chapters[0].checked = true;
-            }
-
-            let answer = await popup.confirm(
-                I18N('NHR_SELECT_CHAPTER'),
-                [
-                    { msg: I18N('NHR_NEXT'), result: true, color: 'green' },
-                    { msg: I18N('BTN_CANCEL'), result: false, isCancel: true, color: 'red' },
-                ],
-                chapters
-            );
-
-            if (!answer) {
-                return returnToNewHeroMenu();
-            }
-
-            const taskList = popup.getCheckBoxes();
-
-            for (let chapter of taskList) {
-                chapterNumber++;
-                if (chapter.checked) {
-                    chapterId = Number(chapter.name);
-                    setSaveVal('savedChapterForArchdemon', chapterId);
-                    break;
-                }
-            }
-        }
 
         /*Питомцы
         6000 - Фенрис   6005 - Альбрус
@@ -2825,34 +2870,126 @@
             ],
         };
 
+        const archdemonChapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId && e?.isArchdemon !== false);
+        console.log('archdemonChapters ', JSON.stringify(archdemonChapters));
+
+        let chapterId = 0;
+        let chapterNumber = 0;
+        let emblemId = 0;
+        let emblemIds = [];
         let heroIds = heroAttackingTeams.heroes[0];
         let petIds = heroAttackingTeams.pets[0];
 
-        //Кнопка ввод Id героев, что необходимо собрать
-        console.log('chapterNumber: chapterNumber ' + chapterNumber);
-        let resultGetTeamButton = await getTeamButton(heroAttackingTeams.heroes, chapterNumber, archdemon);
-        if (resultGetTeamButton === 'cancel') {
-            return returnToNewHeroMenu();
-        }
+        if (archdemonData) {
+            if (archdemonChapters.length > 0) {
+                chapterId = archdemonChapters[0].id;
+            } else {
+                let allChapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId);
+                chapterId = allChapters[0].id;
+            }
+            chapterNumber = 1;
+            heroIds = archdemonData.heroes;
+            petIds = archdemonData.pets;
+            emblemIds = archdemonData.emblems;
+            emblemId = emblemIds[0];
+        } else {
+            if (archdemonChapters.length > 0) {
+                const selectedChapter = await chooseAbyssChapter(buffAmount, Number(relicLevel));
+                if (!selectedChapter) {
+                    return returnToNewHeroMenu();
+                }
 
-        heroIds = resultGetTeamButton.team;
-        let teamIndex = resultGetTeamButton.teamIndex;
-        console.log('heroIds ', JSON.stringify(heroIds));
-        console.log('teamIndex ', JSON.stringify(teamIndex));
-        //Получить id питомцев
-        petIds = await selectPets(heroAttackingTeams.pets?.[teamIndex] ?? [], archdemon);
-        if (petIds === 'cancel') {
-            return returnToNewHeroMenu();
-        }
-        console.log('petIds: ', JSON.stringify(petIds));
+                chapterId = selectedChapter.chapterId;
+                chapterNumber = selectedChapter.chapterNumber;
+            } else {
+                let invasionInfo = await Caller.send('invasion_getInfo');
+                let farmedChapters = invasionInfo.farmedChapters.map(Number).sort();
 
-        //Выбрать эмблему
-        let emblemId = await selectEmblem();
-        if (emblemId === 'cancel') {
-            return returnToNewHeroMenu();
-        }
-        console.log('emblemId ', JSON.stringify(emblemId));
+                let allChapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId);
 
+                for (let chapter of allChapters) {
+                    if (!farmedChapters.includes(chapter.id)) {
+                        if (chapter.requirements == null || buffAmount >= chapter.requirements.invasionRelic * 10) {
+                            farmedChapters.push(chapter.id);
+                        }
+                        break;
+                    }
+                }
+
+                if (farmedChapters.length == 0) {
+                    await popup.confirm(I18N('NHR_NO_CHAPTER'));
+                    return returnToNewHeroMenu();
+                }
+
+                //Выбрать id главы для атаки
+                let savedChapter = getSaveVal('savedChapterForArchdemon', 0);
+
+                let chapters = [];
+                let counter = 1;
+                for (let chapter of farmedChapters) {
+                    chapters.push({
+                        name: chapter,
+                        label: I18N('NHR_CHAPTER') + `&nbsp<span style= "font-family: 'Times New Roman';">` + romanNumerals[counter] + `</span>`,
+                        radio: 'chapters',
+                        checked: chapter == savedChapter,
+                    });
+                    counter++;
+                }
+
+                if (!chapters.some((c) => c.checked)) {
+                    chapters[0].checked = true;
+                }
+
+                let answer = await popup.confirm(
+                    I18N('NHR_SELECT_CHAPTER'),
+                    [
+                        { msg: I18N('NHR_NEXT'), result: true, color: 'green' },
+                        { msg: I18N('BTN_CANCEL'), result: false, isCancel: true, color: 'red' },
+                    ],
+                    chapters,
+                );
+
+                if (!answer) {
+                    return returnToNewHeroMenu();
+                }
+
+                const taskList = popup.getCheckBoxes();
+
+                for (let chapter of taskList) {
+                    chapterNumber++;
+                    if (chapter.checked) {
+                        chapterId = Number(chapter.name);
+                        setSaveVal('savedChapterForArchdemon', chapterId);
+                        break;
+                    }
+                }
+            }
+
+            //Кнопка ввод Id героев, что необходимо собрать
+            console.log('chapterNumber: chapterNumber ' + chapterNumber);
+            let resultGetTeamButton = await getTeamButton(heroAttackingTeams.heroes, chapterNumber, archdemon);
+            if (resultGetTeamButton === 'cancel') {
+                return returnToNewHeroMenu();
+            }
+
+            heroIds = resultGetTeamButton.team;
+            let teamIndex = resultGetTeamButton.teamIndex;
+            console.log('heroIds ', JSON.stringify(heroIds));
+            console.log('teamIndex ', JSON.stringify(teamIndex));
+            //Получить id питомцев
+            petIds = await selectPets(heroAttackingTeams.pets?.[teamIndex] ?? [], archdemon);
+            if (petIds === 'cancel') {
+                return returnToNewHeroMenu();
+            }
+            console.log('petIds: ', JSON.stringify(petIds));
+
+            //Выбрать эмблему
+            emblemId = await selectEmblem();
+            if (emblemId === 'cancel') {
+                return returnToNewHeroMenu();
+            }
+            console.log('emblemId ', JSON.stringify(emblemId));
+        }
         setProgress(I18N('NT_LETS_START'), false);
         await new Promise((e) => setTimeout(e, 2000));
 
@@ -2878,19 +3015,20 @@
         while (lives > 0) {
             if (actionCounter == 12) {
                 await popup.confirm(I18N('NEW_CHARACTER_LOOP_PROTECTION'));
-                return;
+                return false;
             }
             actionCounter++;
             //Купить героев
-            const availableFragments = invasionInfo.fragments ?? {};
-            const heroesProgress = getItemsProgress(heroIds, availableFragments);
-            const petsProgress = getItemsProgress(petIds, availableFragments);
+            let availableFragments = invasionInfo.fragments ?? {};
+            let heroesProgress = getItemsProgress(heroIds, availableFragments);
+            let petsProgress = getItemsProgress(petIds, availableFragments);
 
             const targets = {
                 hero: { progress: heroesProgress, required: 7 },
                 pet: { progress: petsProgress, required: 1 },
             };
-            let result = await buyItemsForTargets(missionNumber, lives, availableFragments, targets);
+
+            let purchaseResult = await buyItemsForTargets(missionNumber, lives, availableFragments, targets);
 
             //Текущая миссия босс или нет
             let boss = false;
@@ -2898,18 +3036,28 @@
             //Атаковать / не атаковать босса
             if (missionId == bossMissionId) {
                 boss = true;
-                setProgress('', true);
-                await popup.confirm(I18N('NHR_ARCHDEMON_IS_PREPARED'));
-                cheats.refreshGame();
-                return;
+                if (!archdemonData) {
+                    setProgress('', true);
+                    await popup.confirm(I18N('NHR_ARCHDEMON_IS_PREPARED'));
+                    cheats.refreshGame();
+                    return;
+                } else {
+                    if (!purchaseResult) {
+                        return false;
+                    }
+                }
             }
 
             //Выход перед Архидемоном
+            let archdemonMission = false;
             if (missionId == archdemonMissionId) {
-                setProgress('', true);
-                await popup.confirm(I18N('NHR_ARCHDEMON_IS_PREPARED'));
-                cheats.refreshGame();
-                return;
+                archdemonMission = true;
+                if (!archdemonData) {
+                    setProgress('', true);
+                    await popup.confirm(I18N('NHR_ARCHDEMON_IS_PREPARED'));
+                    cheats.refreshGame();
+                    return;
+                }
             }
 
             //Получить атакующую команду
@@ -2952,11 +3100,24 @@
             }
             await new Promise((e) => setTimeout(e, 2000));
 
+            //Для автоматического Архидемона
+            if (archdemonData && purchaseResult) {
+                heroes = archdemonData.args.heroes;
+                pet = archdemonData.args.pet;
+                petsFavor = archdemonData.args.favor;
+                //args: {id: 0, chapterId: 0, heroes: [46,13,72,17,61], pet: 6002, favor: {17: 6002, 46: 6006}},
+            }
+
             //Атакуем
-            let error = await attackHeroMission(missionId, chapterId, heroes, pet, boss, petsFavor);
+            let error = await attackHeroMission(missionId, chapterId, heroes, pet, petsFavor, boss, archdemonMission);
+
+            if (archdemonMission) {
+                return true;
+            }
+
             if (error) {
                 await popup.confirm(I18N('NEW_CHARACTER_SOMETHING_WENT_WRONG'));
-                return;
+                return false;
             }
 
             //Результат атаки
@@ -2966,7 +3127,7 @@
             if (lives == 0) {
                 setProgress('', true);
                 await popup.confirm(I18N('NHR_LIVES_ARE_OVER', { chapterNumber: romanNumerals[chapterNumber] }));
-                return;
+                return false;
             }
 
             //Получить эмблему
@@ -2982,13 +3143,28 @@
                     actionCounter = 1;
                 }
             }
+            //Получить вторую эмблему
+            if (archdemonData && missionNumber == 7) {
+                emblemId = emblemIds[1];
+                const emblemRerollsLeft = invasionInfo?.emblemRerollsLeft ?? 0;
+                console.log('emblemRerollsLeft: ' + emblemRerollsLeft);
+                const shouldResetChapter = await manageEmblem(emblemRerollsLeft, emblemId, missionRaid, chapterId);
+                //console.log("shouldResetChapter " + shouldResetChapter);
+                //console.log("Вторая эмблема");
+                //Сбрасываем главу если не получили нужную эмблему
+                if (shouldResetChapter) {
+                    setProgress(I18N('NHR_RESET_CHAPTER'), false);
+                    await new Promise((e) => setTimeout(e, 1500));
+                    return false;
+                }
+            }
 
             let missions = Object.values(invasionInfo.actions);
             let nextMissionIndex = missions.findIndex((e) => e.payload.wins === 0);
             if (nextMissionIndex == -1) {
                 setProgress('', true);
                 await popup.confirm(I18N('NHR_LIVES_ARE_OVER', { chapterNumber: romanNumerals[chapterNumber] }));
-                return;
+                return false;
             }
             missionId = missions[nextMissionIndex].payload.id;
             missionNumber = nextMissionIndex + 1;
