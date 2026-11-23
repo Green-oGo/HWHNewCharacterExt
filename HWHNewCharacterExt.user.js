@@ -3,7 +3,7 @@
 // @name:en          HWHNewCharacterExt
 // @name:ru          HWHNewCharacterExt
 // @namespace        HWHNewCharacterExt
-// @version          2.95
+// @version          2.96
 // @description      Extension for HeroWarsHelper script
 // @description:en   Extension for HeroWarsHelper script
 // @description:ru   Расширение для скрипта HeroWarsHelper
@@ -785,10 +785,10 @@
         if (missionRaid == false) {
             for (let chapter of chapters) {
                 if (!farmedChapters.includes(chapter.id)) {
-                    //if (chapter.id == 3032000024) { //первая глава
-                    //if (chapter.id == 3032000025) { //вторая глава
-                    //if (chapter.id == 3032000026) { //третья глава
-                    //if (chapter.id == 3032000027) { //четвертая глава
+                    //if (chapter.id == 3029000024) { //первая глава
+                    //if (chapter.id == 3029000024) { //вторая глава
+                    //if (chapter.id == 3029000024) { //третья глава
+                    //if (chapter.id == 3029000024) { //четвертая глава
                     chapterId = chapter.id;
                     if (chapter.requirements?.invasionRelic) {
                         invasionBuff = chapter.requirements.invasionRelic * 10;
@@ -1723,6 +1723,10 @@
     }
 
     function getShopId(titanOrHero) {
+        //Временное Ид магазина. Как быть дальше, посмотрим дальше
+        const shopId = Object.values(lib.data.invasion.list).find((e) => e.id == invasionInfoId)?.settings?.stallShopId;
+        return shopId;
+
         const shops = Object.values(lib.data.shop).filter((e) => e.requirements?.invasion?.id === invasionInfoId);
         if (shops.length === 1) {
             return shops[0].id;
@@ -2870,7 +2874,7 @@
             ],
         };
 
-        const archdemonChapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId && e?.isArchdemon !== false);
+        const archdemonChapters = Object.values(lib.data.invasion.chapter).filter((e) => e.invasionId === invasionInfoId && e?.isArchdemon === true);
         console.log('archdemonChapters ', JSON.stringify(archdemonChapters));
 
         let chapterId = 0;
