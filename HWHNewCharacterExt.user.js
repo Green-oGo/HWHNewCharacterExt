@@ -3,7 +3,7 @@
 // @name:en          HWHNewCharacterExt
 // @name:ru          HWHNewCharacterExt
 // @namespace        HWHNewCharacterExt
-// @version          2.96
+// @version          2.97
 // @description      Extension for HeroWarsHelper script
 // @description:en   Extension for HeroWarsHelper script
 // @description:ru   Расширение для скрипта HeroWarsHelper
@@ -785,10 +785,10 @@
         if (missionRaid == false) {
             for (let chapter of chapters) {
                 if (!farmedChapters.includes(chapter.id)) {
-                    //if (chapter.id == 3029000024) { //первая глава
-                    //if (chapter.id == 3029000024) { //вторая глава
-                    //if (chapter.id == 3029000024) { //третья глава
-                    //if (chapter.id == 3029000024) { //четвертая глава
+//if (chapter.id == 3961000024) { //первая глава
+//if (chapter.id == 3961000025) { //вторая глава
+//if (chapter.id == 3961000026) { //третья глава
+//if (chapter.id == 3961000027) { //четвертая глава
                     chapterId = chapter.id;
                     if (chapter.requirements?.invasionRelic) {
                         invasionBuff = chapter.requirements.invasionRelic * 10;
@@ -1059,6 +1059,7 @@
             heroes: [
                 [4030, 4031, 4033, 4042, 4043],
                 [4003, 4004, 4040, 4043, 4044],
+                [4050, 4051, 4054, 4003, 4004],
                 [4023, 4024, 4022, 4043, 4040],
             ],
             totemSkillIds: [4502, 4506],
@@ -1068,7 +1069,7 @@
         let titanIds = titanAttackingTeams.heroes[0];
         //Навыки тотемов, что необходимо собрать
         let totemSkillIds = titanAttackingTeams.totemSkillIds;
-
+        let emblemId = 0;
         if (missionRaid == false) {
             //Id тотемов, что необходимо собрать
             totemSkillIds = await chooseTitanSpiritSkills();
@@ -1083,6 +1084,12 @@
                 return;
             }
             console.log('titanIds ', JSON.stringify(titanIds));
+            //Выбрать эмблему
+            emblemId = await selectEmblem();
+            if (emblemId === 'cancel') {
+                return;
+            }
+            console.log('emblemId ', JSON.stringify(emblemId));
             setProgress(I18N('NT_LETS_START'), false);
             await new Promise((e) => setTimeout(e, 3000));
         }
@@ -1187,12 +1194,18 @@
                 return;
             }
 
-            //Получить случайную эмблему
+            //Получить эмблему
             if (invasionInfo?.emblems?.length === 0) {
-                const emblemId = 0;
                 const emblemRerollsLeft = invasionInfo?.emblemRerollsLeft ?? 0;
                 console.log('emblemRerollsLeft: ' + emblemRerollsLeft);
                 const shouldResetChapter = await manageEmblem(emblemRerollsLeft, emblemId, missionRaid, chapterId);
+                //Сбрасываем главу если не получили нужную эмблему
+                if (shouldResetChapter) {
+                    setProgress(I18N('NHR_RESET_CHAPTER'), false);
+                    await new Promise((e) => setTimeout(e, 1500));
+                    invasionInfo = await resetChapter(chapterId);
+                    actionCounter = 1;
+                }
             }
 
             let missions = Object.values(invasionInfo.actions);
@@ -1801,7 +1814,8 @@
 
     async function getEmblem(emblemId = 0, missionRaid = false) {
         //Исключаем талисман Распродажи
-        let emblems = (await Caller.send('invasion_rollEmblems')).emblemIds.filter((v) => v !== 8009);
+        const invasionRollEmblemsInfo = await Caller.send('invasion_rollEmblems');
+        let emblems = invasionRollEmblemsInfo.emblemIds.filter((v) => v !== 8009);
         console.log('emblemId ' + emblemId);
         console.log('emblems ' + emblems);
         if (emblems.length === 0) return false;
