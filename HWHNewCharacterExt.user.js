@@ -3,7 +3,7 @@
 // @name:en          HWHNewCharacterExt
 // @name:ru          HWHNewCharacterExt
 // @namespace        HWHNewCharacterExt
-// @version          2.97
+// @version          2.98
 // @description      Extension for HeroWarsHelper script
 // @description:en   Extension for HeroWarsHelper script
 // @description:ru   Расширение для скрипта HeroWarsHelper
@@ -20,18 +20,92 @@
 
 (async function () {
     /** Ждём загрузки Хелпера */
-    await waitForHelper().then((found) => {
-        if (!found) {
-            console.log('%cObject for extension not found', 'color: red');
-            return;
+    const found = await waitForHelper();
+
+    if (!found) {
+        let lang = typeof NXFlashVars !== 'undefined' ? NXFlashVars.interface_lang : '';
+        if (!lang) {
+            lang = (navigator.language || navigator.userLanguage).slice(0, 2);
         }
-    });
-    async function waitForHelper(timeoutMs = 60000, stepMs = 200) {
-        for (let waited = 0; waited < timeoutMs; waited += stepMs) {
-            if (typeof HWHClasses !== 'undefined') return true;
-            await new Promise((r) => setTimeout(r, stepMs));
+        lang = lang.toLowerCase();
+        if (lang !== 'ru') {
+            lang = 'en';
         }
-        return typeof HWHClasses !== 'undefined';
+        const isRu = lang === 'ru';
+        const msg = isRu
+        ? `Не вижу <span style="color: red; font-weight:bold;">HeroWarsHelper</span> <br>
+           Без него <span style="color:#7ed957; font-weight:bold;">HWHNewCharacterExt</span> не работает`
+        : `I don't see <span style="color: red; font-weight:bold;">HeroWarsHelper</span> <br>
+           Without it, <span style="color:#7ed957; font-weight:bold;">HWHNewCharacterExt</span> won't work`;
+        showSimpleModal(msg);
+        return;
+    }
+
+    async function waitForHelper() {
+        const tries = 10;
+        for (let i = 0; i < tries; i++) {
+            if (helperReady()) return true;
+            await new Promise((r) => setTimeout(r, 1000));
+        }
+        return helperReady();
+    }
+
+    function helperReady() {
+        return typeof HWHClasses !== "undefined" && typeof HWHFuncs !== "undefined" && typeof HWHData !== "undefined";
+    }
+
+    function showSimpleModal(html) {
+        document.getElementById('hwh-simple-modal')?.remove();
+
+        const modal = document.createElement('div');
+        modal.id = 'hwh-simple-modal';
+        modal.style.cssText = `
+        position: fixed; inset: 0; z-index: 999999;
+        background: rgba(0, 0, 0, 0.75);
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    `;
+
+        const box = document.createElement('div');
+        box.style.cssText = `
+        background: rgba(43, 39, 36, 0.85);
+        border: 2px solid #6e5a3e;
+        border-radius: 8px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.7), inset 0 0 20px rgba(0,0,0,0.5);
+        padding: 28px 40px;
+        max-width: 460px;
+        text-align: center;
+        color: #f0e6d2;
+        font-size: 16px;
+        line-height: 1.6;
+    `;
+
+        const msg = document.createElement('div');
+        msg.innerHTML = html;
+        box.appendChild(msg);
+
+        const btn = document.createElement('button');
+        btn.textContent = 'Ok';
+        btn.style.cssText = `
+        margin-top: 20px;
+        background: linear-gradient(to bottom, #5cb85c, #3a7a3a);
+        border: 2px solid #78a75a;
+        border-radius: 6px;
+        color: #fff;
+        font-size: 16px;
+        font-weight: bold;
+        padding: 8px 32px;
+        cursor: pointer;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 3px 6px rgba(0,0,0,0.5);
+    `;
+        btn.onmouseover = () => btn.style.filter = 'brightness(1.1)';
+        btn.onmouseout  = () => btn.style.filter = '';
+        btn.onclick = () => modal.remove();
+
+        box.appendChild(btn);
+        modal.appendChild(box);
+        document.body.appendChild(modal);
     }
 
     console.log('%cStart Extension ' + GM_info.script.name + ', v' + GM_info.script.version + ' by ' + GM_info.script.author, 'color: red');
@@ -403,10 +477,10 @@
     });
 
     async function onClickNewCharacterButton() {
-        if (compareVersions(scriptInfo.version, '2.390') < 0) {
+        /*if (compareVersions(scriptInfo.version, '2.390') < 0) {
             confShow(`${I18N('NT_OUTDATED_VERSION_OF_SCRIPT')}`);
             return;
-        }
+        }*/
         //console.log(scriptInfo.version);
         let invasionInfo = await Caller.send('invasion_getInfo');
         if (invasionInfo) {
@@ -2223,13 +2297,20 @@
         }
 
         let [inventoryGet, workshopBuffInfo] = await Caller.send(['inventoryGet', 'workshop_getInfo']);
-        const prefix = String(invasionInfoId).slice(0, -4);
-        let valorCoinId = Number(prefix + 1092);
-        let sapphireMedallionId = Number(prefix + 1093);
+        const prefix = String(invasionInfoId).slice(0, -4); //312100
 
+        const coins = Object.values(lib.data.inventoryItem.coin).filter(item => String(item.id).startsWith(prefix));
+
+        const valorCoinItem = coins.find(item => item.assetTexture?.includes('adv_coin'));
+        const valorCoinId = valorCoinItem ? Number(valorCoinItem.id) : 0;
         console.log('valorCoinId ' + valorCoinId);
+
+        const sapphireMedallionItem = coins.find(item => item.assetTexture?.includes('medal') || item.assetTexture?.includes('adv_festival_coin'));
+        const sapphireMedallionId = sapphireMedallionItem ? Number(sapphireMedallionItem.id) : 0;
         console.log('sapphireMedallionId ' + sapphireMedallionId);
+
         let valorCoins = inventoryGet.coin?.[valorCoinId] ?? 0;
+
         let grailId = Object.entries(lib.data.workshop.relic).find(
             ([key, item]) => item.invasionId === invasionInfoId && item.effect?.type === 'gachaReward_change',
         )[0];
