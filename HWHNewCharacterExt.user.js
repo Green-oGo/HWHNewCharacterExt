@@ -3,7 +3,7 @@
 // @name:en          HWHNewCharacterExt
 // @name:ru          HWHNewCharacterExt
 // @namespace        HWHNewCharacterExt
-// @version          2.98
+// @version          2.99
 // @description      Extension for HeroWarsHelper script
 // @description:en   Extension for HeroWarsHelper script
 // @description:ru   Расширение для скрипта HeroWarsHelper
@@ -33,9 +33,9 @@
         }
         const isRu = lang === 'ru';
         const msg = isRu
-        ? `Не вижу <span style="color: red; font-weight:bold;">HeroWarsHelper</span> <br>
+        ? `Не нашел <span style="color: red; font-weight:bold;">HeroWarsHelper</span> <br>
            Без него <span style="color:#7ed957; font-weight:bold;">HWHNewCharacterExt</span> не работает`
-        : `I don't see <span style="color: red; font-weight:bold;">HeroWarsHelper</span> <br>
+        : `Didn't find <span style="color: red; font-weight:bold;">HeroWarsHelper</span> <br>
            Without it, <span style="color:#7ed957; font-weight:bold;">HWHNewCharacterExt</span> won't work`;
         showSimpleModal(msg);
         return;
@@ -272,15 +272,19 @@
         NHR_RESET_CHAPTER: `<span style="color: red;"> The emblem we wanted isn't here. </span> Starting over — and pretending that's exactly how it was meant to be.`,
         NEW_CHARACTER_LOOP_PROTECTION: `Looks like we're stuck in Groundhog Day. Time to stop this before the alarm clock breaks.`,
         NHR_NO_ABYSS_CHAPTER: `Something's definitely off. Either there are no available Archdemon chapters, or the script has lost its mind. Unclear`,
-
         NHR_ARCHDEMON_QUESTS: `Completing <span style="color: LimeGreen;"> Archdemon </span> quests`,
-        NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL: `<span style="color: red;"> Failed attempt.</span> Starting over.`,
-        NHR_ARCHDEMON_QUESTS_PROGRESS_SUCCESS: `<span style="color: LimeGreen;"> Success! Archdemon quests completed. </span>`,
+        NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL: `Attempt <span style="color: LimeGreen;">{attempt}</span> / {attemptMax} <span style="color: red;"> failed.</span> Starting over.`,
+        NHR_ARCHDEMON_QUESTS_PROGRESS_SUCCESS: `<span style="color: LimeGreen;"> Nice one — we took down the Archdemon himself!</span>`,
         NHR_ARCHDEMON: `Archdemon`,
         NHR_ADVANCED_ARCHDEMON: `Advanced Archdemon`,
         NHR_ADVANCED_ARCHDEMON_MESSAGE: `To get the <span style="color: LimeGreen;"> Advanced Archdemon </span> you'll have to get your hands a little dirty: follow the
         <a href="https://greasyfork.org/scripts/597541-hwharchdemonext" target="_blank" style="color: DeepSkyBlue; font-weight: bold; text-decoration: underline;">link</a>
         and install the additional extension. We promise it's almost painless. On the bright side, a "Make It Good" button will appear. Or maybe not. We haven't checked.`,
+
+        NHR_ADVANCED_ARCHDEMON_BRIGADE: `Bring in the explainers`,
+        NHR_ADVANCED_ARCHDEMON_BRIGADE_MESSAGE: `An additional extension. After installation, the <span style="color: red;">Others</span> section
+        will have an <span style="color: LimeGreen;">ArchRank</span> button. Click it, pick the settings you need — and get a one-second endorphin rush by dealing the desired damage to the Archdemon.`,
+
     };
 
     i18nLangData['en'] = Object.assign(i18nLangData['en'], i18nLangDataEn);
@@ -442,15 +446,18 @@
         NHR_RESET_CHAPTER: `<span style="color: red;"> Нужной эмблемы нет. </span> Начинаем сначала — и делаем вид, что так и задумано.`,
         NEW_CHARACTER_LOOP_PROTECTION: `Похоже, мы застряли в дне сурка. Пора это остановить, пока будильник не сломался.`,
         NHR_NO_ABYSS_CHAPTER: `Что-то определенно не так. То ли нет доступных глав Архидемона, то ли скрипт сошёл с ума. Непонятна`,
-
         NHR_ARCHDEMON_QUESTS: `Выполняем задания <span style="color: LimeGreen;"> Архидемона </span>`,
-        NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL: `<span style="color: red;"> Неудачная попытка.</span> Начинаем заново.`,
-        NHR_ARCHDEMON_QUESTS_PROGRESS_SUCCESS: `<span style="color: LimeGreen;"> Успех! Задания Архидемона выполнены. </span>`,
+        NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL: `Попытка <span style="color: LimeGreen;">{attempt}</span> / {attemptMax} <span style="color: red;"> неудачная.</span> Начинаем заново.`,
+        NHR_ARCHDEMON_QUESTS_PROGRESS_SUCCESS: `<span style="color: LimeGreen;"> Ай, какие мы молодцы, самого Архидемона шлёпнули</span>`,
         NHR_ARCHDEMON: `Архидемон`,
         NHR_ADVANCED_ARCHDEMON: `Продвинутый Архидемон`,
         NHR_ADVANCED_ARCHDEMON_MESSAGE: `Для получения <span style="color: LimeGreen;"> Продвинутого Архидемона </span> придётся немного поработать руками: перейдите по
         <a href="https://greasyfork.org/scripts/597541-hwharchdemonext" target="_blank" style="color: DeepSkyBlue; font-weight: bold; text-decoration: underline;">ссылке</a>
         и установите дополнительное расширение. Обещаем, это почти не больно. Зато появится кнопка "Сделать хорошо". А может, и нет. Мы не проверяли.`,
+
+        NHR_ADVANCED_ARCHDEMON_BRIGADE: `Вызвать пояснительную бригаду`,
+        NHR_ADVANCED_ARCHDEMON_BRIGADE_MESSAGE: `Дополнительное расширение. После установки в разделе <span style="color: red;">Разное</span>
+        появится кнопка <span style="color: LimeGreen;">ArchRank</span>. Нажмите её, выберите нужные настройки — и получите секундный выброс эндорфина, нанеся Архидемону желаемый урон.`,
     };
 
     i18nLangData['ru'] = Object.assign(i18nLangData['ru'], i18nLangDataRu);
@@ -561,10 +568,21 @@
                     return I18N('NHR_ADVANCED_ARCHDEMON');
                 },
                 result: async function () {
-                    let answer = await popup.confirm(I18N('NHR_ADVANCED_ARCHDEMON_MESSAGE'), [{ result: false, isClose: true }]);
-                    if (!answer) {
-                        //Возврат в меню "Новый персонаж"
-                        return returnToNewCharacterMenu();
+                    while (true) {
+                        let answer = await popup.confirm(I18N('NHR_ADVANCED_ARCHDEMON_MESSAGE'), [
+                            { msg: I18N('NHR_ADVANCED_ARCHDEMON_BRIGADE'), result: true, color: 'green' },
+                            { result: false, isClose: true }
+                        ]);
+
+                        if (!answer) {
+                            //Возврат в меню "Новый герой"
+                            returnToNewHeroMenu();
+                            return;
+                        }
+
+                        await popup.confirm(I18N('NHR_ADVANCED_ARCHDEMON_BRIGADE_MESSAGE'), [
+                            { result: false, isClose: true }
+                        ]);
                     }
                 },
                 color: 'pink',
@@ -1739,13 +1757,31 @@
         if (!hasQuests) {
             return;
         }
+        /*Питомцы
+        6000 - Фенрис   6005 - Альбрус
+        6001 - Оливер	6006 - Аксель
+        6002 - Мерлин   6007 - Бисквит
+        6003 - Мара	    6008 - Хорус
+        6004 - Каин	    6009 - Векс*/
+
         //console.log(hasQuests);
         const archdemonRequirements = [
             {
-                heroes: [17, 13, 72, 46, 61],
-                pets: [6006, 6002],
+                //930кк
+                heroes: [17, 13, 72, 46, 60],
+                pets: [6002],
                 emblems: [8004, 8012],
-                args: { id: 0, chapterId: 0, heroes: [46, 13, 72, 17, 61], pet: 6002, favor: { 17: 6002, 46: 6006 } },
+                //args: { id: 0, chapterId: 0, heroes: [46, 13, 72, 17, 61], pet: 6002, favor: { 17: 6002, 46: 6006 } },
+                args: { id: 0, chapterId: 0, heroes: [46, 13, 72, 17, 60], pet: 6002, favor: {} },
+
+            },
+            {
+                //724кк
+                heroes: [17, 13, 72, 46, 62],
+                pets: [],
+                emblems: [8004, 8012],
+                args: { id: 0, chapterId: 0, heroes: [46, 13, 72, 17, 62], pet: null, favor: {} },
+
             },
         ];
 
@@ -1765,18 +1801,18 @@
 
         setProgress(I18N('NHR_ARCHDEMON_QUESTS'), false);
         await new Promise((e) => setTimeout(e, 1500));
-
-        for (let attempt = 1; attempt <= 10; attempt++) {
+        const attemptMax = 10;
+        for (let attempt = 1; attempt <= attemptMax; attempt++) {
             const result = await attackArchdemon(archdemonData);
             if (result) {
                 setProgress(`${I18N('NHR_ARCHDEMON_QUESTS_PROGRESS_SUCCESS')} ${I18N('NHR_MAKE_OTHER_TASKS')}`, false);
-                await new Promise((e) => setTimeout(e, 2000));
+                await new Promise((e) => setTimeout(e, 3000));
                 return;
             }
-            setProgress(I18N('NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL'), false);
-            await new Promise((e) => setTimeout(e, 1500));
+            setProgress(I18N('NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL', {attempt: attempt, attemptMax: attemptMax}), false);
+            await new Promise((e) => setTimeout(e, 2500));
         }
-        setProgress(`${I18N('NHR_ARCHDEMON_QUESTS_PROGRESS_FAIL')} ${I18N('NHR_MAKE_OTHER_TASKS')}`, false);
+        setProgress(`${I18N('NHR_MAKE_OTHER_TASKS')}`, false);
     }
 
     async function hasArchdemonQuests() {
