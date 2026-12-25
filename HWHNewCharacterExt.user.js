@@ -3,7 +3,7 @@
 // @name:en          HWHNewCharacterExt
 // @name:ru          HWHNewCharacterExt
 // @namespace        HWHNewCharacterExt
-// @version          2.99
+// @version          2.100
 // @description      Extension for HeroWarsHelper script
 // @description:en   Extension for HeroWarsHelper script
 // @description:ru   Расширение для скрипта HeroWarsHelper
@@ -25,7 +25,7 @@
     if (!found) {
         let lang = typeof NXFlashVars !== 'undefined' ? NXFlashVars.interface_lang : '';
         if (!lang) {
-            lang = (navigator.language || navigator.userLanguage).slice(0, 2);
+            lang = (navigator.language || 'en').slice(0, 2);
         }
         lang = lang.toLowerCase();
         if (lang !== 'ru') {
@@ -33,11 +33,17 @@
         }
         const isRu = lang === 'ru';
         const msg = isRu
-        ? `Не нашел <span style="color: red; font-weight:bold;">HeroWarsHelper</span> <br>
-           Без него <span style="color:#7ed957; font-weight:bold;">HWHNewCharacterExt</span> не работает`
-        : `Didn't find <span style="color: red; font-weight:bold;">HeroWarsHelper</span> <br>
-           Without it, <span style="color:#7ed957; font-weight:bold;">HWHNewCharacterExt</span> won't work`;
-        showSimpleModal(msg);
+        ? 'Не нашел <span style="color: red; font-weight:bold;">HeroWarsHelper</span> <br>' +
+               'Без него <span style="color:#7ed957; font-weight:bold;">HWHNewCharacterExt</span> не работает'
+        : 'Didn\'t find <span style="color: red; font-weight:bold;">HeroWarsHelper</span> <br>' +
+               'Without it, <span style="color:#7ed957; font-weight:bold;">HWHNewCharacterExt</span> won\'t work';
+
+        console.log(`%c${msg.replace(/<[^>]+>/g, '')}`, 'color: red; font-weight: bold;');
+
+        if (!localStorage.getItem('hwh-hide-not-found')) {
+            showSimpleModal(msg, isRu);
+        }
+
         return;
     }
 
@@ -54,7 +60,7 @@
         return typeof HWHClasses !== "undefined" && typeof HWHFuncs !== "undefined" && typeof HWHData !== "undefined";
     }
 
-    function showSimpleModal(html) {
+    function showSimpleModal(html, isRu) {
         document.getElementById('hwh-simple-modal')?.remove();
 
         const modal = document.createElement('div');
@@ -84,6 +90,21 @@
         msg.innerHTML = html;
         box.appendChild(msg);
 
+        const dontShowLabel = document.createElement('label');
+        dontShowLabel.style.cssText = `
+        display: flex; align-items: center; justify-content: center;
+        gap: 8px; margin-top: 16px; font-size: 14px; color: #c9b99a;
+        cursor: pointer;
+    `;
+
+        const dontShowCheckbox = document.createElement('input');
+        dontShowCheckbox.type = 'checkbox';
+        dontShowLabel.appendChild(dontShowCheckbox);
+        dontShowLabel.appendChild(
+            document.createTextNode(isRu ? 'Больше не показывать' : "Don't show again")
+        );
+        box.appendChild(dontShowLabel);
+
         const btn = document.createElement('button');
         btn.textContent = 'Ok';
         btn.style.cssText = `
@@ -101,7 +122,12 @@
     `;
         btn.onmouseover = () => btn.style.filter = 'brightness(1.1)';
         btn.onmouseout  = () => btn.style.filter = '';
-        btn.onclick = () => modal.remove();
+        btn.onclick = () => {
+            if (dontShowCheckbox.checked) {
+                localStorage.setItem('hwh-hide-not-found', '1');
+            }
+            modal.remove();
+        };
 
         box.appendChild(btn);
         modal.appendChild(box);
